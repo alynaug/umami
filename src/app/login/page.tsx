@@ -35,7 +35,7 @@ const LoginPage = () => {
   );
 
   return (
-    <main className='dark bg-background text-foreground min-h-screen grid place-items-center'>
+    <main className='min-h-screen grid place-items-center'>
       <Card className='w-full max-w-sm'>
         <CardHeader className='text-center'>
           <CardTitle className='font-bold text-xl'>Mise.com</CardTitle>

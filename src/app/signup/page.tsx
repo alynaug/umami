@@ -31,8 +31,7 @@ const SignupPage = () => {
   );
 
   return (
-    <div className='dark bg-background text-foreground'>
-      <main className='min-h-screen mx-auto max-w-8xl bg-card border rounded-xl grid grid-cols-2'>
+    <main className='min-h-screen mx-auto max-w-8xl bg-card border rounded-xl grid grid-cols-2'>
         <div className='mx-auto py-10 lg:pt-14 xl:pt-20'>
           <Button
             variant='link'
@@ -148,7 +147,6 @@ const SignupPage = () => {
           </div>
         </div>
       </main>
-    </div>
   );
 };
 

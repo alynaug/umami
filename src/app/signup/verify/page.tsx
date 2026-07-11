@@ -13,7 +13,7 @@ import {
 
 const VerifySignupPage = () => {
   return (
-    <main className='dark bg-background text-foreground min-h-screen grid place-items-center px-6'>
+    <main className='min-h-screen grid place-items-center px-6'>
       <Card className='w-full max-w-md'>
         <CardHeader className='items-center text-center gap-4'>
           <div className='grid place-items-center size-12 rounded-full bg-primary/10 text-primary'>

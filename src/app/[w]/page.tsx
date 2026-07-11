@@ -1,5 +1,12 @@
-const Workspacepage = () => {
-  return <div>Workspacepage</div>;
-};
+import { redirect } from 'next/navigation';
 
-export default Workspacepage;
+async function WorkspacePage({
+  params,
+}: {
+  params: Promise<{ w: string }>;
+}) {
+  const { w } = await params;
+  redirect(`/${w}/recipes`);
+}
+
+export default WorkspacePage;
