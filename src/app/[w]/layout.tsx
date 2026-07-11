@@ -1,6 +1,6 @@
 import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar';
 import { requireWorkspaceMembership } from '@/lib/auth';
-import { WorkspaceProvider } from '@/providers/workspace-context';
+import { WorkspaceProvider } from '@/providers/workspace-provider';
 
 import WorkspaceSidebar from './_components/workspace-sidebar';
 

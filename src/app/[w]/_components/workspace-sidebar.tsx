@@ -35,7 +35,7 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from '@/components/ui/sidebar';
-import { useWorkspace } from '@/providers/workspace-context';
+import { useWorkspace } from '@/providers/workspace-provider';
 
 const WorkspaceSidebar = () => {
   const { workspace, user } = useWorkspace();
