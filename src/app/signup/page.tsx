@@ -2,13 +2,12 @@
 
 import { standardSchemaResolver } from '@hookform/resolvers/standard-schema';
 import { useHookFormAction } from '@next-safe-action/adapter-react-hook-form/hooks';
-import { ArrowLeft, Eye, EyeOff } from 'lucide-react';
-import { AlertCircleIcon } from 'lucide-react';
+import { AlertCircleIcon, ArrowLeft, Eye, EyeOff } from 'lucide-react';
 import Link from 'next/link';
 import { useState } from 'react';
 
 import { signup } from '@/actions/auth';
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Field, FieldError, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';

@@ -1,12 +1,21 @@
 import { createServerClient } from '@supabase/ssr';
-import { NextResponse, type NextRequest } from 'next/server';
+import { type NextRequest, NextResponse } from 'next/server';
 
-const PUBLIC_PATHS = ['/', '/login', '/signup'];
+const PUBLIC_PATHS = ['/'];
+const AUTH_PATHS = ['/login', '/signup'];
 
 export async function updateSession(request: NextRequest) {
+  const { pathname } = request.nextUrl;
+
   let supabaseResponse = NextResponse.next({
     request,
   });
+
+  const isPublic = PUBLIC_PATHS.some(
+    p => pathname === p || pathname.startsWith(`${p}/`),
+  );
+
+  if (isPublic) return supabaseResponse;
 
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -37,21 +46,21 @@ export async function updateSession(request: NextRequest) {
   const { data } = await supabase.auth.getClaims();
   const user = data?.claims;
 
-  const { pathname } = request.nextUrl;
-  const isPublic = PUBLIC_PATHS.some(
+  const isAuthPath = AUTH_PATHS.some(
     p => pathname === p || pathname.startsWith(`${p}/`),
   );
 
-  if (!user && !isPublic) {
+  if (!user && !isAuthPath) {
     const url = request.nextUrl.clone();
     url.pathname = '/login';
 
     return NextResponse.redirect(url);
   }
 
-  if (user && isPublic) {
+  if (user && isAuthPath) {
+    const slug = user.user_metadata?.workspace_slug as string | undefined;
     const url = request.nextUrl.clone();
-    url.pathname = '/onboarding';
+    url.pathname = slug ? `/${slug}` : '/';
     return NextResponse.redirect(url);
   }
 

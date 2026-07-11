@@ -12,3 +12,8 @@ export const signupSchema = z.object({
       'Password must be at least 7 characters and include upper and lowercase letters and a number.',
     ),
 });
+
+export const signinSchema = z.object({
+  email: z.email('Please use a valid email').trim(),
+  password: z.string().min(1, 'Password is required.'),
+});
