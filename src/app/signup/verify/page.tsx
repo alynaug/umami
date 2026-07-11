@@ -36,7 +36,7 @@ const VerifySignupPage = () => {
               <span className='shrink-0 grid place-items-center size-5 rounded-full bg-muted text-foreground text-[11px] font-semibold'>
                 1
               </span>
-              <span>Open the email from Mise in your inbox.</span>
+              <span>Open the email from Umami in your inbox.</span>
             </li>
             <li className='flex gap-3'>
               <span className='shrink-0 grid place-items-center size-5 rounded-full bg-muted text-foreground text-[11px] font-semibold'>

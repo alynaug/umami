@@ -38,7 +38,7 @@ const LoginPage = () => {
     <main className='min-h-screen grid place-items-center'>
       <Card className='w-full max-w-sm'>
         <CardHeader className='text-center'>
-          <CardTitle className='font-bold text-xl'>Mise.com</CardTitle>
+          <CardTitle className='font-bold text-xl'>Umami</CardTitle>
           <CardDescription>Welcome back! Sign in to continue</CardDescription>
         </CardHeader>
         <CardContent>

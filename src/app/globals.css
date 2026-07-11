@@ -133,6 +133,16 @@
   }
 }
 
-@utility container-page {
-  @apply p-4 md:p-6 lg:p-8;
+@layer utilities {
+  .no-arrows::-webkit-inner-spin-button,
+  .no-arrows::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+  .no-arrows {
+    -moz-appearance: textfield;
+  }
+  .container-page {
+    @apply p-4 md:p-6 lg:p-8 min-w-0;
+  }
 }

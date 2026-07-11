@@ -14,7 +14,7 @@ const SettingsPage = () => {
         <div>
           <h2 className='text-base font-semibold'>Appearance</h2>
           <p className='text-muted-foreground text-sm'>
-            Choose how Mise looks on this device.
+            Choose how Umami looks on this device.
           </p>
         </div>
         <ThemePicker />

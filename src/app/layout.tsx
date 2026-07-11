@@ -19,7 +19,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: 'Mise — Know the cost of every plate',
+  title: 'Umami — Know the cost of every plate',
   description:
     'The recipe costing workbench for chefs, bakers, and food entrepreneurs.',
 };

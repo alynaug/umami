@@ -51,7 +51,7 @@ const WorkspaceSidebar = () => {
     <Sidebar variant='inset' className='p-0 '>
       <SidebarHeader className='pt-4 flex-row items-center justify-between'>
         <Button variant='ghost' className='font-bold text-lg'>
-          Mise.com
+          Umami
         </Button>
 
         <DropdownMenu>
@@ -149,7 +149,7 @@ const WorkspaceSidebar = () => {
           </SidebarMenu>
         </SidebarGroup>
         <div className='px-4 pb-4 text-[11px] text-muted-foreground'>
-          © {new Date().getFullYear()} Mise v.1.0.0
+          © {new Date().getFullYear()} Umami v.1.0.0
         </div>
       </SidebarFooter>
     </Sidebar>

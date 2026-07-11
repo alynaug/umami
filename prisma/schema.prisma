@@ -33,9 +33,10 @@ enum Plan {
 
 enum WorkspaceRole {
   OWNER
-  ADMIN
-  MEMBER
+  EDITOR
   VIEWER
+  // ADMIN
+  // MEMBERs
 }
 
 model Workspace {
@@ -65,7 +66,7 @@ model WorkspaceMember {
   id          String        @id @default(cuid())
   userId      String        @db.Uuid
   workspaceId String
-  role        WorkspaceRole @default(MEMBER)
+  role        WorkspaceRole @default(VIEWER)
   joinedAt    DateTime      @default(now())
 
   user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)

@@ -1,7 +1,8 @@
-import { buttonVariants } from '@/components/ui/button';
-import { cn } from '@/lib/utils';
 import { ArrowRight } from 'lucide-react';
 import Link from 'next/link';
+
+import { buttonVariants } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 
 export function Navbar() {
   return (
@@ -9,11 +10,11 @@ export function Navbar() {
       <div className='mx-auto flex h-[72px] w-full max-w-[1240px] items-center justify-between px-6 md:px-10'>
         <Link
           href='/'
-          aria-label='Mise — home'
+          aria-label='Umami — home'
           className='group flex items-baseline gap-1.5'
         >
           <span className='text-[26px] font-semibold leading-none tracking-[-0.04em] text-foreground transition-[letter-spacing] duration-500'>
-            Mise
+            Umami
           </span>
           <span className='mb-[3px] h-[6px] w-[6px] rounded-full bg-primary' />
         </Link>

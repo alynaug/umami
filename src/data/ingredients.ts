@@ -1,7 +1,30 @@
 import { db } from '@/lib/db';
 
-export const getIngredients = async (workspaceId: string) => {
-  return await db.ingredient.findMany({ where: { workspaceId } });
+export const getIngredients = async (
+  workspaceId: string,
+  { q }: { q?: string } = {},
+) => {
+  const rows = await db.ingredient.findMany({
+    where: {
+      workspaceId,
+      ...(q && {
+        OR: [
+          { name: { contains: q, mode: 'insensitive' } },
+          { code: { contains: q, mode: 'insensitive' } },
+        ],
+      }),
+    },
+    include: {
+      _count: { select: { recipeItems: true } },
+    },
+    orderBy: { name: 'asc' },
+  });
+
+  return rows.map(({ _count, ...row }) => ({
+    ...row,
+    purchasePrice: row.purchasePrice.toNumber(),
+    recipeCount: _count.recipeItems,
+  }));
 };
 
 export type Ingredients = Awaited<ReturnType<typeof getIngredients>>;

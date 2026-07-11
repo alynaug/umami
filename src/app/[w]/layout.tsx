@@ -19,7 +19,7 @@ async function WorkspaceLayout({
     <WorkspaceProvider value={membership}>
       <SidebarProvider>
         <WorkspaceSidebar />
-        <SidebarInset className='border'>{children}</SidebarInset>
+        <SidebarInset className='border min-w-0'>{children}</SidebarInset>
       </SidebarProvider>
     </WorkspaceProvider>
   );

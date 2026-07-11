@@ -15,7 +15,7 @@ export default function Home() {
             every plate.
           </h1>
           <p className='mt-6 max-w-lg text-muted-foreground lg:text-lg'>
-            Mise turns messy spreadsheets into a living cost book — recipes,
+            Umami turns messy spreadsheets into a living cost book — recipes,
             yields, and margins that update the moment a supplier price moves.
           </p>
         </div>
