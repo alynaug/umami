@@ -17,5 +17,5 @@ export const INGREDIENT_UNIT_LABEL: Record<IngredientUnit, string> = {
   MG: 'mg',
   G: 'g',
   KG: 'kg',
-  PIECE: 'ea',
+  PIECE: 'piece',
 };

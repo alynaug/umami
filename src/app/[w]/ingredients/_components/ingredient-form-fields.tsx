@@ -28,8 +28,6 @@ import {
 } from '@/lib/labels/ingredients';
 import { createIngredientSchema } from '@/schemas/ingredients';
 
-// Both create and update inputs share these fields. Update adds `id`, but
-// this component doesn't touch it — the parent dialog owns id handling.
 export type IngredientFieldsInput = z.input<typeof createIngredientSchema>;
 
 export function IngredientFormFields<T extends IngredientFieldsInput>({
@@ -37,10 +35,7 @@ export function IngredientFormFields<T extends IngredientFieldsInput>({
 }: {
   form: UseFormReturn<T>;
 }) {
-  // Since T extends IngredientFieldsInput, all these field names exist on T
-  // — but TS needs a nudge because generic Path<T> is narrower than the union.
   const f = form as unknown as UseFormReturn<IngredientFieldsInput>;
-
   return (
     <div className='pb-2 space-y-4 md:grid md:grid-cols-2 md:gap-x-3 no-scrollbar max-h-[80vh] overflow-y-auto'>
       <Field>
@@ -145,9 +140,7 @@ export function IngredientFormFields<T extends IngredientFieldsInput>({
               className='no-arrows'
             />
             {f.formState.errors.purchaseQty && (
-              <FieldError>
-                {f.formState.errors.purchaseQty.message}
-              </FieldError>
+              <FieldError>{f.formState.errors.purchaseQty.message}</FieldError>
             )}
           </Field>
         )}
@@ -187,7 +180,7 @@ export function IngredientFormFields<T extends IngredientFieldsInput>({
       </Field>
 
       <div className='md:col-span-2'>
-        <WasteSection form={f} />
+        <WasteSection form={form} />
       </div>
     </div>
   );
@@ -195,13 +188,14 @@ export function IngredientFormFields<T extends IngredientFieldsInput>({
 
 type WasteMode = 'measure' | 'percent';
 
-function WasteSection({
+function WasteSection<T extends IngredientFieldsInput>({
   form,
 }: {
-  form: UseFormReturn<IngredientFieldsInput>;
+  form: UseFormReturn<T>;
 }) {
-  const purchaseQty = form.watch('purchaseQty');
-  const baseUnit = form.watch('baseUnit') as IngredientUnit;
+  const f = form as unknown as UseFormReturn<IngredientFieldsInput>;
+  const purchaseQty = f.watch('purchaseQty');
+  const baseUnit = f.watch('baseUnit') as IngredientUnit;
   const unit = INGREDIENT_UNIT_LABEL[baseUnit] ?? '';
 
   const [open, setOpen] = useState(false);
@@ -224,8 +218,8 @@ function WasteSection({
       : Math.max(0, Math.min(1, percentInput / 100));
 
   useEffect(() => {
-    form.setValue('wastePct', computedPct ?? 0, { shouldDirty: true });
-  }, [computedPct, form]);
+    f.setValue('wastePct', computedPct ?? 0, { shouldDirty: true });
+  }, [computedPct, f]);
 
   return (
     <Collapsible open={open} onOpenChange={setOpen}>
@@ -358,7 +352,7 @@ function WasteSection({
             id='wasteSource'
             type='text'
             placeholder='Unused shrimp heads'
-            {...form.register('wasteSource')}
+            {...f.register('wasteSource')}
           />
         </Field>
       </CollapsibleContent>

@@ -81,24 +81,23 @@ export const CreateDialog = () => {
               <AlertDescription>{action.result.serverError}</AlertDescription>
             </Alert>
           )}
-
-          <DialogFooter className='mt-4'>
-            <DialogClose
-              render={
-                <Button variant='ghost' onClick={() => form.reset()}>
-                  Close
-                </Button>
-              }
-            />
-            <Button
-              type='submit'
-              form='create-ingredient-form'
-              disabled={action.isExecuting}
-            >
-              {action.isExecuting ? 'Saving…' : 'Save ingredient'}
-            </Button>
-          </DialogFooter>
         </form>
+        <DialogFooter>
+          <DialogClose
+            render={
+              <Button variant='ghost' onClick={() => form.reset()}>
+                Close
+              </Button>
+            }
+          />
+          <Button
+            type='submit'
+            form='create-ingredient-form'
+            disabled={action.isExecuting}
+          >
+            {action.isExecuting ? 'Saving…' : 'Save ingredient'}
+          </Button>
+        </DialogFooter>
       </DialogContent>
     </Dialog>
   );
