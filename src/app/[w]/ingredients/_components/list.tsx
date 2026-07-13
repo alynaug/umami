@@ -3,6 +3,7 @@ import { Ham } from 'lucide-react';
 
 import { Badge } from '@/components/ui/badge';
 import { getIngredients, Ingredient } from '@/data/ingredients';
+import { IngredientCategory } from '@/generated/prisma/enums';
 import {
   INGREDIENT_CATEGORY_LABEL,
   INGREDIENT_UNIT_LABEL,
@@ -18,14 +19,14 @@ export async function List({
   workspaceId,
   currency,
   locale,
-  q,
+  filter: { q, category },
 }: {
   workspaceId: string;
   currency: string;
   locale: string;
-  q?: string;
+  filter: { q?: string; category: IngredientCategory | undefined };
 }) {
-  const ingredients = await getIngredients(workspaceId, { q });
+  const ingredients = await getIngredients(workspaceId, { q, category });
 
   if (ingredients.length === 0) {
     return (
@@ -128,11 +129,9 @@ const Item = ({
         )}
       </div>
 
-      <div>
-        <Badge variant='outline' className='text-muted-foreground font-normal'>
-          {INGREDIENT_CATEGORY_LABEL[category]}
-        </Badge>
-      </div>
+      <Badge variant='outline' className='text-muted-foreground font-normal'>
+        {INGREDIENT_CATEGORY_LABEL[category]}
+      </Badge>
 
       <div className='text-right tabular-nums'>
         <div className='font-medium'>

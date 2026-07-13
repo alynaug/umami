@@ -1,12 +1,16 @@
+import { IngredientCategory } from '@/generated/prisma/enums';
 import { db } from '@/lib/db';
 
+// `q` matches name or supplier code (case-insensitive substring).
+// `category` is an exact match against the IngredientCategory enum.
 export const getIngredients = async (
   workspaceId: string,
-  { q }: { q?: string } = {},
+  { q, category }: { q?: string; category?: IngredientCategory } = {},
 ) => {
   const rows = await db.ingredient.findMany({
     where: {
       workspaceId,
+      ...(category && { category }),
       ...(q && {
         OR: [
           { name: { contains: q, mode: 'insensitive' } },

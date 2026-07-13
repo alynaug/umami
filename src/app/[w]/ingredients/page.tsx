@@ -1,5 +1,6 @@
 import { Suspense } from 'react';
 
+import { IngredientCategory } from '@/generated/prisma/enums';
 import { requireWorkspaceMembership } from '@/lib/auth';
 
 import { List } from './_components/list';
@@ -11,10 +12,10 @@ const IngredientsPage = async ({
   searchParams,
 }: {
   params: Promise<{ w: string }>;
-  searchParams: Promise<{ q?: string }>;
+  searchParams: Promise<{ q?: string; category?: string }>;
 }) => {
   const { w } = await params;
-  const { q } = await searchParams;
+  const { q, category } = await searchParams;
   const { workspace } = await requireWorkspaceMembership(w);
 
   return (
@@ -25,7 +26,13 @@ const IngredientsPage = async ({
           workspaceId={workspace.id}
           currency={workspace.currency}
           locale={workspace.locale}
-          q={q}
+          filter={{
+            q,
+            category:
+              category && Object.hasOwn(IngredientCategory, category)
+                ? (category as IngredientCategory)
+                : undefined,
+          }}
         />
       </Suspense>
     </div>
