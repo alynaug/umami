@@ -20,7 +20,7 @@ export const List = async ({
   locale: string;
   q?: string;
 }) => {
-  const consumables = await getConsumables(workspaceId, { q });
+  const { items: consumables } = await getConsumables(workspaceId, { q });
 
   if (consumables.length === 0) {
     return (

@@ -26,7 +26,10 @@ export async function List({
   locale: string;
   filter: { q?: string; category: IngredientCategory | undefined };
 }) {
-  const ingredients = await getIngredients(workspaceId, { q, category });
+  const { items: ingredients } = await getIngredients(workspaceId, {
+    q,
+    category,
+  });
 
   if (ingredients.length === 0) {
     return (

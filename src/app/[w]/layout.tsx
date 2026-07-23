@@ -1,5 +1,6 @@
 import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar';
 import { requireWorkspaceMembership } from '@/lib/auth';
+import { QueryProvider } from '@/providers/query-provider';
 import { WorkspaceProvider } from '@/providers/workspace-provider';
 
 import WorkspaceSidebar from './_components/workspace-sidebar';
@@ -16,12 +17,14 @@ async function WorkspaceLayout({
   const membership = await requireWorkspaceMembership(w);
 
   return (
-    <WorkspaceProvider value={membership}>
-      <SidebarProvider>
-        <WorkspaceSidebar />
-        <SidebarInset className='border min-w-0'>{children}</SidebarInset>
-      </SidebarProvider>
-    </WorkspaceProvider>
+    <QueryProvider>
+      <WorkspaceProvider value={membership}>
+        <SidebarProvider>
+          <WorkspaceSidebar />
+          <SidebarInset className='border min-w-0'>{children}</SidebarInset>
+        </SidebarProvider>
+      </WorkspaceProvider>
+    </QueryProvider>
   );
 }
 
