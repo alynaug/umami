@@ -17,40 +17,33 @@ import { SheetClose } from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { Ingredient } from "@/data/ingredients";
 import { IngredientCategory, IngredientUnit } from "@/generated/prisma/enums";
+import { useCurrencyFormatter } from "@/hooks/use-currency-formatter";
 import {
   INGREDIENT_CATEGORY_LABEL,
   INGREDIENT_UNIT_LABEL,
 } from "@/lib/labels/ingredients";
-import { getCostPerBaseUnit, getFactor } from "@/lib/recipe-cost";
+import { calculateIngredientCost, getCostPerBaseUnit } from "@/lib/recipe-cost";
 import { cn } from "@/lib/utils";
 import { useWorkspace } from "@/providers/workspace-provider";
 import { useIngredientsQuery } from "@/queries/ingredients";
-import { RecipeFormValues } from "@/schemas/recipes";
+import { IngredientItem } from "@/schemas/recipes";
 
 const ALL_CATEGORIES = "ALL" as const;
 type CategoryFilter = IngredientCategory | typeof ALL_CATEGORIES;
-
-type RecipeIngredientItem = RecipeFormValues["ingredients"][number];
-
-// Selection = the recipe item shape. The schema already carries the
-// ingredient snapshot (name, purchase price/qty, waste, measurements)
-// so we don't need a separate `ingredient` field.
-type Selection = RecipeIngredientItem;
-
-const costFor = (sel: Selection) =>
-  getCostPerBaseUnit(sel) *
-  getFactor(sel, sel.unit as IngredientUnit) *
-  sel.quantity;
 
 const IngredientList = ({
   initialItems,
   onSave,
 }: {
-  initialItems: RecipeIngredientItem[];
-  onSave: (items: RecipeIngredientItem[]) => void;
+  initialItems: IngredientItem[];
+  onSave: (items: IngredientItem[]) => void;
 }) => {
   const { workspace } = useWorkspace();
+  const money = useCurrencyFormatter(workspace.locale, workspace.currency);
 
+  const [selections, setSelections] = useState<Map<string, IngredientItem>>(
+    () => new Map(initialItems.map(item => [item.childIngredientId, item])),
+  );
   // Uncommitted search input — only commits to `filter` on Enter / button click.
   const [searchInput, setSearchInput] = useState("");
   const [filter, setFilter] = useState<{
@@ -60,7 +53,6 @@ const IngredientList = ({
     search: "",
     category: ALL_CATEGORIES,
   });
-
   const [cursorStack, setCursorStack] = useState<(string | null)[]>([null]);
 
   const currentCursor = cursorStack[cursorStack.length - 1];
@@ -73,17 +65,24 @@ const IngredientList = ({
         filter.category === ALL_CATEGORIES ? undefined : filter.category,
     });
 
+  const ingredients = data?.items ?? [];
+  const nextCursor = data?.nextCursor ?? null;
+
+  const totalCost = useMemo(() => {
+    let total = 0;
+    for (const sel of selections.values()) {
+      total += calculateIngredientCost(sel, {
+        quantity: sel.quantity,
+        unit: sel.unit,
+      });
+    }
+    return total;
+  }, [selections]);
+
   const commitSearch = () => {
     setFilter(f => ({ ...f, search: searchInput.trim() }));
     setCursorStack([null]);
   };
-
-  const ingredients = data?.items ?? [];
-  const nextCursor = data?.nextCursor ?? null;
-
-  const [selections, setSelections] = useState<Map<string, Selection>>(
-    () => new Map(initialItems.map(item => [item.childIngredientId, item])),
-  );
 
   const toggle = (ing: Ingredient) => {
     setSelections(prev => {
@@ -91,6 +90,7 @@ const IngredientList = ({
       if (next.has(ing.id)) next.delete(ing.id);
       else
         next.set(ing.id, {
+          kind: "ingredient",
           name: ing.name,
           baseUnit: ing.baseUnit,
           purchaseQty: ing.purchaseQty,
@@ -108,7 +108,7 @@ const IngredientList = ({
     });
   };
 
-  const updateSelection = (id: string, patch: Partial<Selection>) => {
+  const updateSelection = (id: string, patch: Partial<IngredientItem>) => {
     setSelections(prev => {
       const current = prev.get(id);
       if (!current) return prev;
@@ -122,25 +122,7 @@ const IngredientList = ({
     onSave(Array.from(selections.values()));
   };
 
-  const money = useMemo(
-    () =>
-      new Intl.NumberFormat(workspace.locale, {
-        style: "currency",
-        currency: workspace.currency,
-      }),
-    [workspace.currency, workspace.locale],
-  );
-
-  const totalCost = useMemo(() => {
-    let total = 0;
-    for (const sel of selections.values()) {
-      total += costFor(sel);
-    }
-    return total;
-  }, [selections]);
-
   const count = selections.size;
-
   const canPrev = pageIndex > 0 && !isFetching;
   const canNext = !!nextCursor && !isFetching;
 
@@ -221,8 +203,6 @@ const IngredientList = ({
           ))
         ) : ingredients.length > 0 ? (
           ingredients.map(ing => {
-            const selected = selections.get(ing.id);
-            const baseCost = getCostPerBaseUnit(ing);
             const baseUnitLabel = INGREDIENT_UNIT_LABEL[ing.baseUnit];
             const unitOptions: IngredientUnit[] = [
               ing.baseUnit,
@@ -230,6 +210,10 @@ const IngredientList = ({
                 .map(m => m.unit)
                 .filter(u => u !== ing.baseUnit),
             ];
+
+            const selected = selections.get(ing.id);
+            const baseCost = getCostPerBaseUnit(ing);
+
             return (
               <li
                 key={ing.id}
@@ -289,7 +273,12 @@ const IngredientList = ({
                       </SelectContent>
                     </Select>
                     <div className="w-24 text-right tabular-nums font-medium">
-                      {money.format(costFor(selected))}
+                      {money.format(
+                        calculateIngredientCost(ing, {
+                          quantity: selected.quantity,
+                          unit: selected.unit,
+                        }),
+                      )}
                     </div>
                   </>
                 )}

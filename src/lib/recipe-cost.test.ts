@@ -1,27 +1,49 @@
 import { describe, expect, test } from "vitest";
 
+import type { ChildRecipeItem, IngredientItem } from "@/schemas/recipes";
+
 import {
   calculateChildRecipeCost,
   calculateIngredientCost,
   calculateRecipeCost,
   calculateRecipeItemCost,
   getCostPerBaseUnit,
-  RecipeItemWithRelations,
 } from "./recipe-cost";
 
-type IngredientArg = NonNullable<RecipeItemWithRelations["ingredient"]>;
-type RecipeArg = NonNullable<RecipeItemWithRelations["childRecipe"]>;
+type IngredientSnapshot = Pick<
+  IngredientItem,
+  | "name"
+  | "baseUnit"
+  | "purchaseQty"
+  | "purchasePrice"
+  | "wastePct"
+  | "measurements"
+>;
 
-const item = (
-  overrides: Pick<RecipeItemWithRelations, "quantity" | "unit"> &
-    Partial<RecipeItemWithRelations>,
-): RecipeItemWithRelations => ({
-  ingredient: null,
-  childRecipe: null,
-  ...overrides,
+const ingredientItem = (
+  snap: IngredientSnapshot,
+  use: Pick<IngredientItem, "quantity" | "unit">,
+): IngredientItem => ({
+  kind: "ingredient",
+  ...snap,
+  ...use,
+  childIngredientId: `${snap.name}-id`,
 });
 
-const riceNoodles: IngredientArg = {
+const childRecipeItem = (
+  snap: Pick<
+    ChildRecipeItem,
+    "name" | "yieldQty" | "yieldUnit" | "cachedCost"
+  >,
+  use: Pick<ChildRecipeItem, "quantity" | "unit">,
+): ChildRecipeItem => ({
+  kind: "childRecipe",
+  ...snap,
+  ...use,
+  childRecipeId: `${snap.name}-id`,
+});
+
+const riceNoodles: IngredientSnapshot = {
   name: "Rice Noodles",
   purchasePrice: 45,
   purchaseQty: 500,
@@ -30,7 +52,7 @@ const riceNoodles: IngredientArg = {
   measurements: [],
 };
 
-const shrimp: IngredientArg = {
+const shrimp: IngredientSnapshot = {
   name: "Shrimp",
   purchasePrice: 380,
   purchaseQty: 1000,
@@ -39,7 +61,7 @@ const shrimp: IngredientArg = {
   measurements: [{ unit: "PIECE", factor: 20 }],
 };
 
-const egg: IngredientArg = {
+const egg: IngredientSnapshot = {
   name: "Egg",
   purchasePrice: 150,
   purchaseQty: 30,
@@ -48,7 +70,7 @@ const egg: IngredientArg = {
   measurements: [],
 };
 
-const tamarind: IngredientArg = {
+const tamarind: IngredientSnapshot = {
   name: "Tamarind Paste",
   purchasePrice: 80,
   purchaseQty: 500,
@@ -57,7 +79,7 @@ const tamarind: IngredientArg = {
   measurements: [],
 };
 
-const fishSauce: IngredientArg = {
+const fishSauce: IngredientSnapshot = {
   name: "Fish Sauce",
   purchasePrice: 65,
   purchaseQty: 700,
@@ -66,7 +88,7 @@ const fishSauce: IngredientArg = {
   measurements: [{ unit: "L", factor: 1000 }],
 };
 
-const palmSugar: IngredientArg = {
+const palmSugar: IngredientSnapshot = {
   name: "Palm Sugar",
   purchasePrice: 55,
   purchaseQty: 500,
@@ -75,22 +97,25 @@ const palmSugar: IngredientArg = {
   measurements: [{ unit: "KG", factor: 1000 }],
 };
 
-const sauceRecipe: RecipeArg = {
+const sauceItems = [
+  ingredientItem(tamarind, { quantity: 30, unit: "ML" }),
+  ingredientItem(fishSauce, { quantity: 20, unit: "ML" }),
+  ingredientItem(palmSugar, { quantity: 25, unit: "G" }),
+];
+const sauceCachedCost = calculateRecipeCost(sauceItems);
+
+const sauceSnapshot = {
   name: "Pad Thai Sauce",
   yieldQty: 500,
-  yieldUnit: "ML",
-  items: [
-    item({ quantity: 30, unit: "ML", ingredient: tamarind }),
-    item({ quantity: 20, unit: "ML", ingredient: fishSauce }),
-    item({ quantity: 25, unit: "G", ingredient: palmSugar }),
-  ],
+  yieldUnit: "ML" as const,
+  cachedCost: sauceCachedCost,
 };
 
-const padThaiItems: RecipeItemWithRelations[] = [
-  item({ quantity: 200, unit: "G", ingredient: riceNoodles }),
-  item({ quantity: 120, unit: "G", ingredient: shrimp }),
-  item({ quantity: 60, unit: "ML", childRecipe: sauceRecipe }),
-  item({ quantity: 1, unit: "PIECE", ingredient: egg }),
+const padThaiItems = [
+  ingredientItem(riceNoodles, { quantity: 200, unit: "G" }),
+  ingredientItem(shrimp, { quantity: 120, unit: "G" }),
+  childRecipeItem(sauceSnapshot, { quantity: 60, unit: "ML" }),
+  ingredientItem(egg, { quantity: 1, unit: "PIECE" }),
 ];
 
 describe("getCostPerBaseUnit", () => {
@@ -139,46 +164,49 @@ describe("calculateIngredientCost", () => {
 });
 
 describe("calculateChildRecipeCost", () => {
-  test("divides batch cost by yieldQty and multiplies by recipe quantity", () => {
+  test("divides cached cost by yieldQty and multiplies by recipe quantity", () => {
     expect(
-      calculateChildRecipeCost(sauceRecipe, { quantity: 60, unit: "ML" }),
-    ).toBeCloseTo(1.135592, 6);
+      calculateChildRecipeCost(
+        childRecipeItem(sauceSnapshot, { quantity: 60, unit: "ML" }),
+      ),
+    ).toBeCloseTo((sauceCachedCost / 500) * 60, 6);
   });
 
   test("throws when recipe unit does not match childRecipe yieldUnit", () => {
     expect(() =>
-      calculateChildRecipeCost(sauceRecipe, { quantity: 1, unit: "L" }),
+      calculateChildRecipeCost(
+        childRecipeItem(sauceSnapshot, { quantity: 1, unit: "L" }),
+      ),
     ).toThrow(/Pad Thai Sauce/);
   });
 });
 
 describe("calculateRecipeItemCost", () => {
-  test("dispatches to ingredient branch when ingredient is set", () => {
+  test("dispatches to ingredient branch when kind is ingredient", () => {
     expect(
       calculateRecipeItemCost(
-        item({ quantity: 1, unit: "PIECE", ingredient: egg }),
+        ingredientItem(egg, { quantity: 1, unit: "PIECE" }),
       ),
     ).toBeCloseTo(5, 6);
   });
 
-  test("dispatches to childRecipe branch when childRecipe is set", () => {
+  test("dispatches to childRecipe branch when kind is childRecipe", () => {
     expect(
       calculateRecipeItemCost(
-        item({ quantity: 60, unit: "ML", childRecipe: sauceRecipe }),
+        childRecipeItem(sauceSnapshot, { quantity: 60, unit: "ML" }),
       ),
-    ).toBeCloseTo(1.135592, 6);
-  });
-
-  test("throws when neither ingredient nor childRecipe is set", () => {
-    expect(() =>
-      calculateRecipeItemCost(item({ quantity: 1, unit: "G" })),
-    ).toThrow(/no ingredient or child recipe/);
+    ).toBeCloseTo((sauceCachedCost / 500) * 60, 6);
   });
 });
 
 describe("calculateRecipeCost", () => {
-  test("sums line costs and recurses into sub-recipes", () => {
-    expect(calculateRecipeCost(padThaiItems)).toBeCloseTo(78.730019, 6);
+  test("sums line costs across ingredient and childRecipe items", () => {
+    const expected =
+      calculateIngredientCost(riceNoodles, { quantity: 200, unit: "G" }) +
+      calculateIngredientCost(shrimp, { quantity: 120, unit: "G" }) +
+      (sauceCachedCost / 500) * 60 +
+      calculateIngredientCost(egg, { quantity: 1, unit: "PIECE" });
+    expect(calculateRecipeCost(padThaiItems)).toBeCloseTo(expected, 6);
   });
 
   test("returns 0 for empty item list", () => {

@@ -2,7 +2,7 @@
 
 import { Prisma } from "@/generated/prisma/client";
 import { WorkspaceRole } from "@/generated/prisma/enums";
-import { db } from "@/lib/db";
+// import { db } from "@/lib/db";
 import { requireRole } from "@/lib/permissions";
 import { workspaceClient } from "@/lib/safe-action";
 import { createRecipeSchema } from "@/schemas/recipes";
@@ -17,6 +17,7 @@ export const createRecipe = workspaceClient
       requireRole(role, [WorkspaceRole.OWNER]);
 
       try {
+        console.log({ data, workspace });
         // const ingredient = await db.ingredient.create({
         //   data: { ...data, workspaceId: workspace.id },
         // });
