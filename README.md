@@ -9,7 +9,6 @@ A recipe costing workbench for chefs, bakers, and food entrepreneurs. Turn messy
 - **Supabase Auth** — email/password, JWT via `@supabase/ssr`
 - **next-safe-action** + **react-hook-form** + **zod** — end-to-end typed forms
 - **Tailwind v4** + **shadcn/ui** (Base UI primitives)
-- **date-fns** for date formatting
 
 ## Getting started
 

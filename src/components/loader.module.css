@@ -1,0 +1,32 @@
+.stir {
+  animation: stir 1.4s ease-in-out infinite;
+  transform-origin: bottom;
+}
+
+.dot {
+  display: inline-block;
+  animation: dot 1.2s ease-in-out infinite;
+}
+
+@keyframes stir {
+  0%,
+  100% {
+    transform: rotate(-6deg);
+  }
+  50% {
+    transform: rotate(6deg);
+  }
+}
+
+@keyframes dot {
+  0%,
+  80%,
+  100% {
+    opacity: 0.25;
+    transform: translateY(0);
+  }
+  40% {
+    opacity: 1;
+    transform: translateY(-2px);
+  }
+}
